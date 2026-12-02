@@ -5,10 +5,10 @@
 Summary:	Music Player with the aims to be intuitive, easy to use and fast
 Name:		guayadeque
 Version:	1.1.1
-Release:	1
+Release:	2
 Group:		Sound
 License:	GPLv2+
-Url:		https://www.guayadeque.org
+Url:		https://codeberg.org/thothix/guayadeque
 Source0:	https://codeberg.org/thothix/guayadeque/archive/v%{version}/%{name}-v%{version}.tar.gz
 
 BuildRequires:  make
