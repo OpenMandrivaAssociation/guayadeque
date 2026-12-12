@@ -5,7 +5,7 @@
 Summary:	Music Player with the aims to be intuitive, easy to use and fast
 Name:		guayadeque
 Version:	1.1.1
-Release:	2
+Release:	3
 Group:		Sound
 License:	GPLv2+
 Url:		https://codeberg.org/thothix/guayadeque
@@ -17,7 +17,7 @@ BuildRequires:	gettext
 BuildRequires:	desktop-file-utils
 BuildRequires:	imagemagick
 BuildRequires:	pkgconfig(mp4v2)
-BuildRequires:	wxgtku3.2-devel
+BuildRequires:	wxgtku3.4-devel
 BuildRequires:	pkgconfig(dbus-1)
 BuildRequires:	pkgconfig(flac)
 BuildRequires:  pkgconfig(gtk+-3.0)
