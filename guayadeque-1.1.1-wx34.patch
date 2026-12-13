@@ -1,0 +1,240 @@
+diff -ruN a/src/ui/MainFrame.cpp b/src/ui/MainFrame.cpp
+--- a/src/ui/MainFrame.cpp	2026-11-11 15:27:44.000000000 +0100
++++ b/src/ui/MainFrame.cpp	2026-12-13 01:19:02.830825168 +0100
+@@ -4930,7 +4930,7 @@
+         for ( int Index = 0; Index < Count; Index++ )
+         {
+             wxArrayString CurOption = wxStringTokenize( CopyToOptions[ Index ], wxT( ":") );
+-            MenuItem = new wxMenuItem( SubMenu, ID_COPYTO_BASE + Index, _( unescape_configlist_str( CurOption[ 0 ] ) ), _( "Copy the current selected songs to a directory or device" ) );
++            MenuItem = new wxMenuItem( SubMenu, ID_COPYTO_BASE + Index, wxGetTranslation( unescape_configlist_str( CurOption[ 0 ] ) ), _( "Copy the current selected songs to a directory or device" ) );
+             SubMenu->Append( MenuItem );
+         }
+     }
+@@ -4951,7 +4951,7 @@
+                 SeparatorAdded = true;
+             }
+ 
+-            MenuItem = new wxMenuItem( SubMenu, ID_COPYTO_BASE + guCOPYTO_DEVICE_BASE + Index, _( MediaViewer->GetName() ), _( "Copy the current selected songs to a directory or device" ) );
++            MenuItem = new wxMenuItem( SubMenu, ID_COPYTO_BASE + guCOPYTO_DEVICE_BASE + Index, wxGetTranslation( MediaViewer->GetName() ), _( "Copy the current selected songs to a directory or device" ) );
+             //MenuItem->SetBitmap( guImage( guIMAGE_INDEX_edit_copy ) );
+             SubMenu->Append(MenuItem);
+         }
+diff -ruN a/src/ui/aui/AuiNotebook.cpp b/src/ui/aui/AuiNotebook.cpp
+--- a/src/ui/aui/AuiNotebook.cpp	2026-11-11 15:27:44.000000000 +0100
++++ b/src/ui/aui/AuiNotebook.cpp	2026-12-13 01:19:02.833901498 +0100
+@@ -111,7 +111,18 @@
+ // -------------------------------------------------------------------------------- //
+ wxAuiTabArt * guAuiTabArt::Clone()
+ {
+-    return new guAuiTabArt( *this );
++    guAuiTabArt * art = new guAuiTabArt();
++    art->SetFlags( m_flags );
++    art->SetNormalFont( m_normalFont );
++    art->SetSelectedFont( m_selectedFont );
++    art->SetMeasuringFont( m_measuringFont );
++    art->m_BgColor = m_BgColor;
++    art->m_SelBgColor = m_SelBgColor;
++    art->m_TextFgColor = m_TextFgColor;
++    art->m_SelTextFgColour = m_SelTextFgColour;
++    art->m_activeCloseBmp = m_activeCloseBmp;
++    art->m_disabledCloseBmp = m_disabledCloseBmp;
++    return art;
+ }
+ 
+ // -------------------------------------------------------------------------------- //
+@@ -133,7 +144,7 @@
+    dc.GradientFillLinear( r, top_color, bottom_color, wxNORTH );
+ 
+    // draw base lines
+-   dc.SetPen( m_borderPen );
++   dc.SetPen( wxPen( wxAuiStepColour( m_BgColor, 75 ) ) );
+    int y = rect.GetHeight();
+    int w = rect.GetWidth();
+ 
+@@ -266,7 +277,7 @@
+ //    }
+ 
+     // draw tab outline
+-    dc.SetPen( m_borderPen );
++    dc.SetPen( wxPen( wxAuiStepColour( m_BgColor, 75 ) ) );
+     dc.SetBrush( * wxTRANSPARENT_BRUSH );
+     dc.DrawPolygon( WXSIZEOF( border_points ), border_points );
+ 
+@@ -275,7 +286,7 @@
+     if( page.active )
+     {
+         if( m_flags & wxAUI_NB_BOTTOM )
+-            dc.SetPen( wxPen( wxColour( wxAuiStepColour( m_baseColour, 170 ) ) ) );
++            dc.SetPen( wxPen( wxAuiStepColour( m_BgColor, 170 ) ) );
+         // TODO: else if (m_flags &wxAUI_NB_LEFT) {}
+         // TODO: else if (m_flags &wxAUI_NB_RIGHT) {}
+         else //for wxAUI_NB_TOP
+@@ -598,11 +609,7 @@
+ 
+         // create a new tab frame
+         wxTabFrame * new_tabs = new wxTabFrame;
+-        new_tabs->m_tabs = new wxAuiTabCtrl( this,
+-                                    m_tabIdCounter++,
+-                                    wxDefaultPosition,
+-                                    wxDefaultSize,
+-                                    wxNO_BORDER | wxWANTS_CHARS );
++        new_tabs->m_tabs = new wxAuiTabCtrl( this, m_tabIdCounter++ );
+         new_tabs->m_tabs->SetArtProvider( m_tabs.GetArtProvider()->Clone() );
+         new_tabs->SetTabCtrlHeight( m_tabCtrlHeight );
+         new_tabs->m_tabs->SetFlags( m_flags );
+diff -ruN a/src/ui/aui/AuiNotebook.h b/src/ui/aui/AuiNotebook.h
+--- a/src/ui/aui/AuiNotebook.h	2026-11-11 15:27:44.000000000 +0100
++++ b/src/ui/aui/AuiNotebook.h	2026-12-13 01:19:02.834127631 +0100
+@@ -107,7 +107,7 @@
+         m_tabs->Refresh();
+         m_tabs->Update();
+ 
+-        wxAuiNotebookPageArray& pages = m_tabs->GetPages();
++        const wxAuiNotebookPageArray& pages = m_tabs->GetPages();
+         size_t i, page_count = pages.GetCount();
+ 
+         // The content height may be negative during startup (window not yet mapped); clamp to -1 (wxDefaultSize) to
+diff -ruN a/src/ui/filebrowser/FileBrowser.cpp b/src/ui/filebrowser/FileBrowser.cpp
+--- a/src/ui/filebrowser/FileBrowser.cpp	2026-11-11 15:27:44.000000000 +0100
++++ b/src/ui/filebrowser/FileBrowser.cpp	2026-12-13 01:19:02.832163875 +0100
+@@ -453,7 +453,7 @@
+         {
+             if( ( Commands[ Index ].Find( guCOMMAND_COVERPATH ) == wxNOT_FOUND ) )
+             {
+-                MenuItem = new wxMenuItem( menu, ID_COMMANDS_BASE + Index, _( Names[ Index ] ), _( Commands[ Index ] ) );
++                MenuItem = new wxMenuItem( menu, ID_COMMANDS_BASE + Index, wxGetTranslation( Names[ Index ] ), wxGetTranslation( Commands[ Index ] ) );
+                 SubMenu->Append( MenuItem );
+             }
+         }
+@@ -1137,7 +1137,7 @@
+             if( ( Commands[ Index ].Find( guCOMMAND_COVERPATH ) == wxNOT_FOUND ) ||
+                 ( ( selcount == 1 ) && ( seltype == guFILEITEM_TYPE_IMAGE ) ) )
+             {
+-                MenuItem = new wxMenuItem( menu, ID_COMMANDS_BASE + Index, _( Names[ Index ] ), _( Commands[ Index ] ) );
++                MenuItem = new wxMenuItem( menu, ID_COMMANDS_BASE + Index, wxGetTranslation( Names[ Index ] ), wxGetTranslation( Commands[ Index ] ) );
+                 SubMenu->Append( MenuItem );
+             }
+         }
+diff -ruN a/src/ui/mediaviewer/library/AAListBox.cpp b/src/ui/mediaviewer/library/AAListBox.cpp
+--- a/src/ui/mediaviewer/library/AAListBox.cpp	2026-11-11 15:27:44.000000000 +0100
++++ b/src/ui/mediaviewer/library/AAListBox.cpp	2026-12-13 01:19:02.833702945 +0100
+@@ -119,7 +119,7 @@
+             {
+                 if( ( Commands[ index ].Find( guCOMMAND_COVERPATH ) == wxNOT_FOUND ) || ( SelCount == 1 ) )
+                 {
+-                    MenuItem = new wxMenuItem( Menu, ID_COMMANDS_BASE + index, _( Names[ index ] ), _( Commands[ index ] ) );
++                    MenuItem = new wxMenuItem( Menu, ID_COMMANDS_BASE + index, wxGetTranslation( Names[ index ] ), wxGetTranslation( Commands[ index ] ) );
+                     SubMenu->Append( MenuItem );
+                 }
+             }
+diff -ruN a/src/ui/mediaviewer/library/AlListBox.cpp b/src/ui/mediaviewer/library/AlListBox.cpp
+--- a/src/ui/mediaviewer/library/AlListBox.cpp	2026-11-11 15:27:44.000000000 +0100
++++ b/src/ui/mediaviewer/library/AlListBox.cpp	2026-12-13 01:19:02.833521453 +0100
+@@ -334,7 +334,7 @@
+             {
+                 if( ( Commands[ index ].Find( guCOMMAND_COVERPATH ) == wxNOT_FOUND ) || ( SelCount == 1 ) )
+                 {
+-                    MenuItem = new wxMenuItem( Menu, ID_COMMANDS_BASE + index, _( Names[ index ] ), _( Commands[ index ] ) );
++                    MenuItem = new wxMenuItem( Menu, ID_COMMANDS_BASE + index, wxGetTranslation( Names[ index ] ), wxGetTranslation( Commands[ index ] ) );
+                     SubMenu->Append( MenuItem );
+                 }
+             }
+diff -ruN a/src/ui/mediaviewer/library/ArListBox.cpp b/src/ui/mediaviewer/library/ArListBox.cpp
+--- a/src/ui/mediaviewer/library/ArListBox.cpp	2026-11-11 15:27:44.000000000 +0100
++++ b/src/ui/mediaviewer/library/ArListBox.cpp	2026-12-13 01:19:02.833307810 +0100
+@@ -122,7 +122,7 @@
+             {
+                 if( ( Commands[ index ].Find( guCOMMAND_COVERPATH ) == wxNOT_FOUND ) || ( SelCount == 1 ) )
+                 {
+-                    MenuItem = new wxMenuItem( Menu, ID_COMMANDS_BASE + index, _( Names[ index ] ), _( Commands[ index ] ) );
++                    MenuItem = new wxMenuItem( Menu, ID_COMMANDS_BASE + index, wxGetTranslation( Names[ index ] ), wxGetTranslation( Commands[ index ] ) );
+                     SubMenu->Append( MenuItem );
+                 }
+             }
+diff -ruN a/src/ui/mediaviewer/library/DiBrowser.cpp b/src/ui/mediaviewer/library/DiBrowser.cpp
+--- a/src/ui/mediaviewer/library/DiBrowser.cpp	2026-11-11 15:27:44.000000000 +0100
++++ b/src/ui/mediaviewer/library/DiBrowser.cpp	2026-12-13 01:19:02.833070107 +0100
+@@ -798,7 +798,7 @@
+         {
+             if( ( Commands[ Index ].Find( guCOMMAND_COVERPATH ) == wxNOT_FOUND ) )
+             {
+-                MenuItem = new wxMenuItem( menu, ID_COMMANDS_BASE + Index, _( Names[ Index ] ), _( Commands[ Index ] ) );
++                MenuItem = new wxMenuItem( menu, ID_COMMANDS_BASE + Index, wxGetTranslation( Names[ Index ] ), wxGetTranslation( Commands[ Index ] ) );
+                 SubMenu->Append( MenuItem );
+             }
+         }
+diff -ruN a/src/ui/mediaviewer/library/SoListBox.cpp b/src/ui/mediaviewer/library/SoListBox.cpp
+--- a/src/ui/mediaviewer/library/SoListBox.cpp	2026-11-11 15:27:44.000000000 +0100
++++ b/src/ui/mediaviewer/library/SoListBox.cpp	2026-12-13 01:19:02.832791194 +0100
+@@ -572,7 +572,7 @@
+                 {
+                     continue;
+                 }
+-                MenuItem = new wxMenuItem( Menu, ID_COMMANDS_BASE + index, _( Names[ index ] ), _( Commands[ index ] ) );
++                MenuItem = new wxMenuItem( Menu, ID_COMMANDS_BASE + index, wxGetTranslation( Names[ index ] ), wxGetTranslation( Commands[ index ] ) );
+                 SubMenu->Append( MenuItem );
+             }
+ 
+@@ -615,7 +615,7 @@
+     wxString MenuText = _("Edit");
+     MenuText += wxT(" ") + m_ColumnNames[ColumnId].Lower();
+ 
+-    MenuItem = new wxMenuItem(menu, ID_TRACKS_EDIT_COLUMN,  _(MenuText), _("Edit the clicked column for the selected tracks"));
++    MenuItem = new wxMenuItem(menu, ID_TRACKS_EDIT_COLUMN,  wxGetTranslation(MenuText), _("Edit the clicked column for the selected tracks"));
+     MenuItem->SetBitmap(guImage(guIMAGE_INDEX_tiny_edit));
+     menu->Append(MenuItem);
+ 
+@@ -628,7 +628,7 @@
+         ItemText.Replace(wxT("&"), wxT("&&"));
+         MenuText += wxT(" '") + ItemText + wxT("'");
+ 
+-        MenuItem = new wxMenuItem(menu, ID_TRACKS_SET_COLUMN,  _(MenuText), _("Set the clicked column for the selected tracks"));
++        MenuItem = new wxMenuItem(menu, ID_TRACKS_SET_COLUMN,  wxGetTranslation(MenuText), _("Set the clicked column for the selected tracks"));
+         MenuItem->SetBitmap(guImage(guIMAGE_INDEX_tiny_edit));
+         menu->Append(MenuItem);
+     }
+diff -ruN a/src/ui/mediaviewer/treeview/TreePanel.cpp b/src/ui/mediaviewer/treeview/TreePanel.cpp
+--- a/src/ui/mediaviewer/treeview/TreePanel.cpp	2026-11-11 15:27:44.000000000 +0100
++++ b/src/ui/mediaviewer/treeview/TreePanel.cpp	2026-12-13 01:19:02.832482560 +0100
+@@ -319,7 +319,7 @@
+                     ( ItemType == guLIBRARY_ELEMENT_ARTISTS ) ||
+                     ( ItemType == guLIBRARY_ELEMENT_ALBUMARTISTS ) )
+                 {
+-                    MenuItem = new wxMenuItem( Menu, ID_COMMANDS_BASE + index, _( Names[ index ] ), _( Commands[ index ] ) );
++                    MenuItem = new wxMenuItem( Menu, ID_COMMANDS_BASE + index, wxGetTranslation( Names[ index ] ), wxGetTranslation( Commands[ index ] ) );
+                 }
+                 SubMenu->Append( MenuItem );
+             }
+diff -ruN a/src/ui/player/PlayQueue.cpp b/src/ui/player/PlayQueue.cpp
+--- a/src/ui/player/PlayQueue.cpp	2026-11-11 15:27:44.000000000 +0100
++++ b/src/ui/player/PlayQueue.cpp	2026-12-13 01:19:02.831842091 +0100
+@@ -2450,7 +2450,7 @@
+                 {
+                     continue;
+                 }
+-                MenuItem = new wxMenuItem( Menu, ID_COMMANDS_BASE + index, _( Names[ index ] ), _( Commands[ index ] ) );
++                MenuItem = new wxMenuItem( Menu, ID_COMMANDS_BASE + index, wxGetTranslation( Names[ index ] ), wxGetTranslation( Commands[ index ] ) );
+                 SubMenu->Append( MenuItem );
+             }
+ 
+diff -ruN a/src/ui/preferences/Preferences.cpp b/src/ui/preferences/Preferences.cpp
+--- a/src/ui/preferences/Preferences.cpp	2026-11-11 15:27:44.000000000 +0100
++++ b/src/ui/preferences/Preferences.cpp	2026-12-13 01:19:02.831300294 +0100
+@@ -1480,7 +1480,7 @@
+ // The sources list tells apart the providers that answer with synced (.lrc) lyrics.
+ static wxString LyricSourceListName( guLyricSource * lyricsource )
+ {
+-    const wxString Name = _( lyricsource->Name() );
++    const wxString Name = wxGetTranslation( lyricsource->Name() );
+     return lyricsource->Synced() ? wxString::Format( "%s (%s)", Name, _("synced") ) : Name;
+ }
+ 
+@@ -1548,7 +1548,7 @@
+     for( int Index = 0; Index < Count; Index++ )
+     {
+         guLyricSource * LyricTarget = m_LyricSearchEngine->GetTarget( Index );
+-        LyricTargetsNames.Add(_(LyricTarget->Name()));
++        LyricTargetsNames.Add(wxGetTranslation(LyricTarget->Name()));
+         LyricTargetsEnabled.Add(LyricTarget->Enabled());
+     }
+ 	m_LyricsSaveListBox = new wxCheckListBox( m_LyricsPanel, wxID_ANY, wxDefaultPosition, wxSize( -1, guPREFERENCES_LISTBOX_HEIGHT ), LyricTargetsNames, 0 );

@@ -10,6 +10,8 @@ Group:		Sound
 License:	GPLv2+
 Url:		https://codeberg.org/thothix/guayadeque
 Source0:	https://codeberg.org/thothix/guayadeque/archive/v%{version}/%{name}-v%{version}.tar.gz
+# wx 3.4 tab art is not copyable, GetPages() is const, and _() is literal-only.
+Patch0:		guayadeque-1.1.1-wx34.patch
 
 BuildRequires:  make
 BuildRequires:	cmake
